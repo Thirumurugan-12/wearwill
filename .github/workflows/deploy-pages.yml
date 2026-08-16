@@ -34,6 +34,7 @@ jobs:
           # after the FastAPI service is hosted (for example, on Render).
           NEXT_PUBLIC_API_BASE_URL: ${{ vars.WEARWELL_API_BASE_URL }}
           NEXT_PUBLIC_ASSET_PREFIX: /wearwill
+          NEXT_PUBLIC_GITHUB_PAGES: "true"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out

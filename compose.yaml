@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      # Browser traffic reaches FastAPI only through the frontend proxy.
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:8080}
+      DEMO_MODE: ${DEMO_MODE:-false}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Empty means the browser calls same-origin /api, which Nginx proxies to FastAPI.
+        NEXT_PUBLIC_API_BASE_URL: ""
+    depends_on:
+      - api
+    ports:
+      - "${WEARWELL_PORT:-8080}:80"
+    restart: unless-stopped

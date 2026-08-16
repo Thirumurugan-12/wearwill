@@ -71,3 +71,13 @@ Finally, change the backend `FRONTEND_ORIGINS` to the exact deployed Vercel orig
 ### GitHub Pages frontend
 
 The `.github/workflows/deploy-pages.yml` workflow publishes `frontend/` to GitHub Pages on each push to `main`. GitHub Pages cannot run FastAPI, so configure the hosted backend URL as the **repository variable** `WEARWELL_API_BASE_URL` (not a secret), then set the same Pages URL in the backend's `FRONTEND_ORIGINS`. Keep `YOUCAM_API_KEY` and `YOUCAM_SECRET_KEY` in GitHub Secrets only for future backend deployment workflows—never expose them as frontend build variables.
+
+### Docker Compose deployment
+
+For a complete single-domain deployment, use Docker Compose on a VPS or other Docker host. Nginx serves the static frontend and proxies `/api/*` to FastAPI, so the browser never calls `localhost` and the YouCam key remains in the API container.
+
+```bash
+docker compose up --build -d
+```
+
+The website is then available at `http://<server>:8080`. Set `WEARWELL_PORT` to change the public port, and create `backend/.env` from `.env.example` with the real `YOUCAM_API_KEY`. GitHub Pages may remain as a visual preview, but it cannot host the API container.

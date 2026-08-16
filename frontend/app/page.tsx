@@ -10,7 +10,8 @@ type SkinSnapshot = {
   context_tags: string[];
 };
 
-const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL
+  || (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? "" : "http://localhost:8000");
 
 export default function Home() {
   const [step, setStep] = useState<Step>("welcome");
@@ -58,6 +59,9 @@ export default function Home() {
     try {
       const body = new FormData();
       body.append("photo", photoFile);
+      if (!apiBase && process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
+        throw new Error("The live AI service is not connected to this Pages preview yet.");
+      }
       const response = await fetch(`${apiBase}/api/skin-analysis`, { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "We could not create your skin snapshot.");
@@ -102,6 +106,9 @@ export default function Home() {
       body.append("selfie", tryOnPhoto);
       body.append("garment", garmentBlob, `${selected.id}.png`);
       body.append("garment_category", selected.garmentCategory);
+      if (!apiBase && process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
+        throw new Error("The live AI service is not connected to this Pages preview yet.");
+      }
       const response = await fetch(`${apiBase}/api/virtual-try-on`, { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || "We could not create your virtual try-on.");
