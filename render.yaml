@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: wearwell-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: YOUCAM_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: DEMO_MODE
+        value: "false"
+
