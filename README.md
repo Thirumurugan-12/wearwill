@@ -81,3 +81,31 @@ docker compose up --build -d
 ```
 
 The website is then available at `http://<server>:8080`. Set `WEARWELL_PORT` to change the public port, and create `backend/.env` from `.env.example` with the real `YOUCAM_API_KEY`. GitHub Pages may remain as a visual preview, but it cannot host the API container.
+
+### Firebase Hosting + Cloud Run
+
+Firebase Hosting serves the exported frontend and forwards `/api/**` to the FastAPI container on Cloud Run. This provides one public domain and keeps `YOUCAM_API_KEY` entirely server-side. It requires a Firebase project on the Blaze plan because Cloud Run is used.
+
+1. Install and authenticate the Firebase and Google Cloud CLIs, then replace `YOUR_FIREBASE_PROJECT_ID` in `.firebaserc.example` and save it as `.firebaserc`.
+2. Enable Cloud Run and Cloud Build for that project, create a Secret Manager secret containing the YouCam API key, and deploy the backend:
+
+```bash
+gcloud config set project YOUR_FIREBASE_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+gcloud secrets create youcam-api-key --replication-policy=automatic
+# Paste the key when prompted; do not put it in a command or frontend variable.
+gcloud secrets versions add youcam-api-key --data-file=-
+gcloud run deploy wearwell-api --source backend --region asia-south1 --allow-unauthenticated \
+  --set-secrets YOUCAM_API_KEY=youcam-api-key:latest \
+  --set-env-vars DEMO_MODE=false,FRONTEND_ORIGINS=https://YOUR_FIREBASE_PROJECT_ID.web.app,https://YOUR_FIREBASE_PROJECT_ID.firebaseapp.com
+```
+
+3. Build the static frontend to use the same-origin Firebase rewrite, then deploy Hosting:
+
+```bash
+npm --prefix frontend ci
+NEXT_STATIC_EXPORT=true NEXT_PUBLIC_SAME_ORIGIN_API=true npm --prefix frontend run build
+firebase deploy --only hosting
+```
+
+`firebase.json` routes `/api/**` to the `wearwell-api` Cloud Run service in `asia-south1`. The public result is `https://YOUR_FIREBASE_PROJECT_ID.web.app`; no API URL or YouCam credential is compiled into the browser bundle.

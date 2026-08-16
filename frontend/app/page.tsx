@@ -10,8 +10,9 @@ type SkinSnapshot = {
   context_tags: string[];
 };
 
+const usesSameOriginApi = process.env.NEXT_PUBLIC_SAME_ORIGIN_API === "true";
 const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL
-  || (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? "" : "http://localhost:8000");
+  || (usesSameOriginApi || process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? "" : "http://localhost:8000");
 
 export default function Home() {
   const [step, setStep] = useState<Step>("welcome");

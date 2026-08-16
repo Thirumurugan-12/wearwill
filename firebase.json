@@ -1,0 +1,21 @@
+{
+  "hosting": {
+    "public": "frontend/out",
+    "cleanUrls": true,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "wearwell-api",
+          "region": "asia-south1",
+          "pinTag": true
+        }
+      }
+    ]
+  }
+}
